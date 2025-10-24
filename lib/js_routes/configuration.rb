@@ -17,6 +17,8 @@ module JsRoutes
     sig { returns(Clusivity) }
     attr_accessor :include
     sig { returns(FileName) }
+    attr_accessor :filepath
+    sig { returns(FileName) }
     attr_accessor :file
     sig { returns(Prefix) }
     attr_reader :prefix
@@ -48,6 +50,7 @@ module JsRoutes
       @namespace = nil
       @exclude = T.let([], Clusivity)
       @include = T.let([//], Clusivity)
+      @filepath = T.let(nil, FileName)
       @file = T.let(nil, FileName)
       @prefix = T.let(-> { Rails.application.config.relative_url_root || "" }, T.untyped)
       @url_links = T.let(false, T::Boolean)
@@ -128,6 +131,8 @@ module JsRoutes
 
     sig { returns(Pathname) }
     def output_file
+      return pathname(filepath) if filepath
+
       shakapacker = JsRoutes::Utils.shakapacker
       shakapacker_dir = shakapacker ?
         shakapacker.config.source_path : pathname('app', 'javascript')
